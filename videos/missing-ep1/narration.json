@@ -10,7 +10,7 @@
   "id": "hook",
   "text": "...you found *your own face* on a missing poster?",
   "start": 1.0,
-  "dur": 2.778,
+  "dur": 3.105,
   "voice": "am_michael",
   "y": 1530,
   "size": 62
@@ -24,16 +24,16 @@
  },
  {
   "id": "me",
-  "text": "My name is Eli Marsh. I work nights. I live alone.",
+  "text": "My name is Markie. I work nights. I live alone.",
   "start": 7.4,
-  "dur": 3.442,
+  "dur": 3.271,
   "voice": "am_michael"
  },
  {
   "id": "notice",
-  "text": "If I disappeared tonight... *nobody* would even notice.",
-  "start": 11.6,
-  "dur": 3.263,
+  "text": "If I disappeared tonight... would *anyone* even notice?",
+  "start": 11.3,
+  "dur": 3.645,
   "voice": "am_michael"
  },
  {
@@ -52,25 +52,25 @@
  },
  {
   "id": "wait",
-  "text": "Wait...",
-  "start": 20.8,
-  "dur": 0.697,
+  "text": "Wait... is that... *me*?",
+  "start": 20.6,
+  "dur": 1.642,
   "voice": "am_michael",
-  "size": 110,
-  "hold": 2.6
+  "size": 84,
+  "hold": 1.2
  },
  {
   "id": "face",
-  "text": "That's *my face*.",
-  "start": 25.4,
-  "dur": 1.136,
+  "text": "That's *my face*?",
+  "start": 25.3,
+  "dur": 1.321,
   "voice": "am_michael"
  },
  {
   "id": "name",
-  "text": "My name.",
-  "start": 26.7,
-  "dur": 0.817,
+  "text": "My *name*?",
+  "start": 26.75,
+  "dur": 0.871,
   "voice": "am_michael"
  },
  {
@@ -83,58 +83,67 @@
  {
   "id": "closer",
   "text": "Then I looked closer at the photo.",
-  "start": 30.7,
+  "start": 30.6,
   "dur": 2.334,
   "voice": "am_michael"
  },
  {
   "id": "here",
-  "text": "It was taken *right here*. Tonight.",
-  "start": 33.2,
-  "dur": 2.142,
+  "text": "Taken *right here*? Tonight?",
+  "start": 33.0,
+  "dur": 1.925,
   "voice": "am_michael"
  },
  {
   "id": "behind",
-  "text": "And someone was standing *behind me*.",
-  "start": 35.6,
-  "dur": 2.265,
+  "text": "And who is that... standing *behind me*?",
+  "start": 35.5,
+  "dur": 2.833,
   "voice": "am_michael"
  },
  {
   "id": "nothing",
-  "text": "Nothing. Just the rain.",
-  "start": 40.4,
-  "dur": 1.465,
+  "text": "Nobody there? Just the rain.",
+  "start": 40.2,
+  "dur": 2.203,
   "voice": "am_michael"
  },
  {
   "id": "today",
   "text": "Today is November 30th.",
-  "start": 43.4,
+  "start": 43.2,
   "dur": 2.016,
   "voice": "am_michael"
  },
  {
   "id": "thirteen",
-  "text": "That's *13 minutes* from now.",
-  "start": 45.6,
-  "dur": 1.799,
+  "text": "That's... *13 minutes* from now?",
+  "start": 45.4,
+  "dur": 2.1,
   "voice": "am_michael"
  },
  {
-  "id": "stranger",
-  "text": "Huh... looks just like you, man.",
-  "start": 50.4,
-  "dur": 1.379,
+  "id": "stranger1",
+  "text": "Huh?",
+  "start": 50.2,
+  "dur": 0.621,
+  "voice": "am_puck",
+  "speaker": "STRANGER",
+  "hold": 0.6
+ },
+ {
+  "id": "stranger2",
+  "text": "Looks just like you... man.",
+  "start": 51.3,
+  "dur": 1.675,
   "voice": "am_puck",
   "speaker": "STRANGER"
  },
  {
   "id": "gone",
-  "text": "He was *gone*. No footsteps. Nothing.",
-  "start": 55.2,
-  "dur": 2.2,
+  "text": "Where did he *go*? No footsteps. Nothing.",
+  "start": 55.1,
+  "dur": 2.708,
   "voice": "am_michael"
  },
  {
@@ -153,9 +162,9 @@
  },
  {
   "id": "follow",
-  "text": "And he wanted me to *follow*.",
-  "start": 69.8,
-  "dur": 1.605,
+  "text": "Did he... want me to *follow* him?",
+  "start": 69.6,
+  "dur": 2.06,
   "voice": "am_michael"
  },
  {
@@ -167,9 +176,9 @@
  },
  {
   "id": "number",
-  "text": "It was the number from the *poster*.",
-  "start": 75.3,
-  "dur": 1.994,
+  "text": "The number from the *poster*?",
+  "start": 75.2,
+  "dur": 1.78,
   "voice": "am_michael"
  },
  {
@@ -188,9 +197,9 @@
  },
  {
   "id": "vm1",
-  "text": "Eli... it's me. *Don't follow him.* Whatever he says... don't follow him.",
+  "text": "Markie... it's me. *Don't follow him.* Whatever he says... don't follow him.",
   "start": 83.4,
-  "dur": 4.14,
+  "dur": 4.364,
   "voice": "am_michael",
   "speaker": "VOICEMAIL",
   "spk": "red"
@@ -206,15 +215,15 @@
  },
  {
   "id": "myvoice",
-  "text": "It was *my* voice.",
-  "start": 90.9,
-  "dur": 1.28,
+  "text": "Wait... was that... *my* voice?",
+  "start": 90.7,
+  "dur": 2.144,
   "voice": "am_michael"
  },
  {
   "id": "stepped",
   "text": "He stepped out of the alley.",
-  "start": 93.6,
+  "start": 93.8,
   "dur": 1.487,
   "voice": "am_michael"
  },
@@ -236,28 +245,28 @@
  {
   "id": "choice1",
   "text": null,
-  "start": 104.5,
-  "dur": 1.13,
+  "start": 104.4,
+  "dur": 1.46,
   "voice": "am_michael"
  },
  {
   "id": "choice2",
   "text": null,
-  "start": 106.2,
-  "dur": 1.719,
+  "start": 106.1,
+  "dur": 1.787,
   "voice": "am_michael"
  },
  {
   "id": "choice3",
   "text": null,
-  "start": 108.4,
-  "dur": 2.866,
+  "start": 108.3,
+  "dur": 3.137,
   "voice": "am_michael"
  },
  {
   "id": "choice4",
   "text": null,
-  "start": 111.8,
+  "start": 112.0,
   "dur": 1.528,
   "voice": "am_michael"
  }

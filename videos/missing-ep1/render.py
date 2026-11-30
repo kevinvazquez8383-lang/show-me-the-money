@@ -706,7 +706,7 @@ def poster(ctx, cx, cy, w, h, rot=0.0, wet=1.0, figure=0.07):
     ctx.set_line_width(max(1, w * 0.006))
     ctx.set_source_rgb(*ink)
     ctx.stroke()
-    text_c(ctx, "ELI MARSH", 0, h * 0.155, w * 0.105, ink, family="Inter Black", bold=False)
+    text_c(ctx, "MARKIE", 0, h * 0.155, w * 0.115, ink, family="Inter Black", bold=False)
     text_c(ctx, "LAST SEEN:", 0, h * 0.215, w * 0.052, ink)
     text_c(ctx, "DEC 1 — 12:00 AM", 0, h * 0.285, w * 0.078, (0.55, 0.05, 0.06), family="Inter Black", bold=False)
     text_c(ctx, "IF SEEN, CALL 555-0133", 0, h * 0.345, w * 0.05, ink)
@@ -1077,7 +1077,7 @@ def scene_street(ctx, T):
         post.append(("watcher", hx, hy, HR, smile, mouth))
 
     if 31.0 <= T < 36.25:
-        talk = 32.4 <= T < 34.5
+        talk = (32.2 <= T < 32.8) or (33.3 <= T < 35.2)
         sf = dict(mc=0.35, br=0.15, mo=(0.25 + 0.25 * abs(math.sin(T * 13))) if talk else 0.0)
         stick(ctx, 1965, GROUND, s=1.0, facing=-1, hip_y=1198,
               legs=[(1.35, -0.12), (1.45, -0.05)], arms=[(0.45, 1.35), (0.55, 1.45)],
@@ -1554,7 +1554,7 @@ def scene_choice(ctx, T):
     rain(ctx, T, 0.5, 0.6)
     fade = ss(0.0, 0.5, t)
 
-    text_c(ctx, "WHAT SHOULD ELI DO?", W / 2, 400, 76, (1, 1, 1), fade, family="Inter Black", bold=False)
+    text_c(ctx, "WHAT SHOULD MARKIE DO?", W / 2, 400, 68, (1, 1, 1), fade, family="Inter Black", bold=False)
     text_c(ctx, "11:59 PM — one minute left", W / 2, 462, 38, RED, fade, family="Inter")
 
     def panel(y0, letter, l1, l2, sub, accent, delay, side, idx):
