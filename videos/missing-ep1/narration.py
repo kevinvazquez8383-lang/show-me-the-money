@@ -21,7 +21,7 @@ DUR = 77.0
 SR = 24000
 
 # Narrator = smooth blend of Kokoro's best-rated male voices (michael: warm/smooth, fenrir: deeper).
-NARR = dict(voice={"am_michael": 0.6, "am_fenrir": 0.4}, speed=0.92)
+NARR = dict(voice={"am_michael": 0.6, "am_fenrir": 0.4}, speed=0.9)
 STRANGER = dict(voice={"am_puck": 1.0}, speed=1.0)
 
 # id, spoken text, caption text (None = no caption), start (GLOBAL s), voice cfg, caption opts
@@ -107,15 +107,20 @@ def main():
         w.writeframes(pcm.tobytes())
     # smooth & intimate: no pitch shifting (it caused the choppy/robotic sound), gentle warmth,
     # soften harsh highs, light compression, then a soft natural reverb.
-    fx = ("aresample=44100:resampler=soxr,highpass=f=70,"
-          "equalizer=f=180:t=q:w=1.0:g=2.5,equalizer=f=6500:t=q:w=1.2:g=-3,"
-          "acompressor=threshold=-22dB:ratio=2:attack=15:release=250:makeup=2,apad=whole_dur=77")
+    # deeper: high-quality Rubber Band pitch shift (~-2 semitones, smooth transients, laminar
+    # phase, shifted formants for a bigger chest voice). smoother: bass/chest lift, darker highs.
+    fx = ("aresample=44100:resampler=soxr,"
+          "rubberband=pitch=0.89:transients=smooth:detector=soft:phase=laminar:"
+          "pitchq=quality:smoothing=on:formant=shifted,"
+          "highpass=f=55,lowshelf=f=140:g=4,equalizer=f=320:t=q:w=1.2:g=-1.5,"
+          "equalizer=f=3000:t=q:w=1.5:g=-2,highshelf=f=7500:g=-5,"
+          "acompressor=threshold=-24dB:ratio=2:attack=20:release=300:makeup=2,apad=whole_dur=77")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "narration_dry.wav", "-af", fx,
                     "-ar", "44100", "-t", str(DUR), "narration_eq.wav"], check=True)
     with wave.open("narration_eq.wav", "rb") as w:
         x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16) / 32768.0
     irL, irR = reverb_ir(44100, seed=3), reverb_ir(44100, seed=4)
-    wet = 0.16
+    wet = 0.2
     L = x + wet * fft_convolve(x, irL)
     R = x + wet * fft_convolve(x, irR)
     st = np.stack([L, R], 1)
