@@ -54,8 +54,8 @@ def tt(d):
 out = np.zeros((2, N))
 
 # --- rain bed (stereo, decorrelated)
-rain_g = env_curve([(0, 0.0), (0.3, 1.0), (G(55), 1.0), (G(55.2), 0.6), (G(62.6), 0.6),
-                    (G(62.62), 0.0), (G(63.3), 0.0), (G(64.5), 0.35), (DUR, 0.35)])
+rain_g = env_curve([(0, 0.0), (0.3, 1.0), (G(55), 1.0), (G(55.2), 0.6), (G(64.2), 0.6),
+                    (G(64.22), 0.0), (G(64.6), 0.0), (G(65.8), 0.35), (DUR, 0.35)])
 for ch in range(2):
     n = band(rng.standard_normal(N), 500, 7000)
     n /= np.abs(n).max()
@@ -67,7 +67,7 @@ for ch in range(2):
 drone = (np.sin(2 * math.pi * 55 * t_all) + 0.6 * np.sin(2 * math.pi * 55.4 * t_all)
          + 0.4 * np.sin(2 * math.pi * 82.4 * t_all)) * (0.6 + 0.4 * np.sin(2 * math.pi * 0.11 * t_all))
 drone_g = env_curve([(0, 0.05), (G(16.5), 0.05), (G(17), 0.09), (G(41), 0.09), (G(42.5), 0.15),
-                     (G(55), 0.16), (G(62.6), 0.2), (G(62.62), 0.0), (G(63.5), 0.0), (G(64), 0.05), (DUR, 0.05)])
+                     (G(55), 0.16), (G(64.2), 0.2), (G(64.22), 0.0), (G(64.8), 0.0), (G(65.3), 0.05), (DUR, 0.05)])
 out += drone * drone_g * 0.5
 
 
@@ -82,8 +82,8 @@ def thunder(d=4.0, crack=1.0):
 
 
 add(out, thunder(), 2.6, 0.8)
-add(out, thunder(3.0, 0.2), G(9.0), 0.35, -0.4)
-add(out, thunder(5.0), G(45.0), 1.0)
+add(out, thunder(2.0, 0.2), G(9.0), 0.2, -0.4)
+add(out, thunder(2.6), G(45.0), 1.0)
 
 
 # --- light buzz (flicker)
@@ -142,7 +142,7 @@ def riser(d=1.0):
 
 
 add(out, boom(3.0, 45), 0.05, 0.55)                    # hook hit
-add(out, boom(2.5, 50), 3.62, 0.6)                     # title stamp
+add(out, boom(2.5, 50), 4.22, 0.6)                     # title stamp
 add(out, dissonance(3.0, (523, 554, 830)), G(16.6), 0.10)   # "Wait..."
 add(out, boom(2.0, 60), G(21.0), 0.35)
 add(out, dissonance(4.0), G(21.0), 0.09)               # poster insert
@@ -150,7 +150,7 @@ add(out, riser(0.9), G(35.1), 0.12)
 add(out, boom(2.5, 40), G(36.45), 0.6)                 # stranger vanishes
 add(out, dissonance(3.5, (330, 349, 494)), G(36.5), 0.10)
 add(out, dissonance(4.0, (1318, 1396, 1975), 11), G(50.5), 0.06)  # smile
-add(out, boom(3.0, 38), G(62.6), 0.75)                 # hard cut
+add(out, boom(3.0, 38), G(64.2), 0.75)                 # hard cut
 
 
 # --- phone vibration
@@ -170,20 +170,20 @@ def thump():
 
 
 tb = 55.0
-while tb < 62.55:
-    k = (tb - 55) / 7.6
+while tb < 64.1:
+    k = (tb - 55) / 9.1
     bpm = 75 + 70 * k
     add(out, thump(), G(tb), 0.55 + 0.25 * k)
     add(out, thump(), G(tb + 0.16), 0.4 + 0.2 * k)
     tb += 60 / bpm
 
 # --- choice screen: whoosh + soft pulses + pad
-add(out, riser(0.6)[::-1].copy(), G(63.0), 0.15)
-x = tt(DUR - G(63.2))
+add(out, riser(0.6)[::-1].copy(), G(64.4), 0.15)
+x = tt(DUR - G(64.6))
 pad = (np.sin(2 * math.pi * 110 * x) + np.sin(2 * math.pi * 164.8 * x) * 0.6 + np.sin(2 * math.pi * 130.8 * x) * 0.5)
 pad *= np.minimum(1, x / 1.5) * np.minimum(1, (len(x) / SR - x) / 1.0)
-add(out, pad, G(63.2), 0.05)
-pt = G(63.5)
+add(out, pad, G(64.6), 0.05)
+pt = G(64.9)
 while pt < DUR - 1.0:
     add(out, thump() * 0.6, pt, 0.35)
     pt += 1 / 1.2
@@ -191,6 +191,20 @@ while pt < DUR - 1.0:
 # --- master
 out = np.tanh(out * 1.3)
 out /= np.abs(out).max() / 0.89
+
+# --- narrator: duck the sound bed under the voice, then mix the voice on top
+import os
+if os.path.exists("narration.wav"):
+    with wave.open("narration.wav", "rb") as w:
+        assert w.getframerate() == SR and w.getnchannels() == 2
+        v = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).reshape(-1, 2).T / 32768.0
+    vv = np.zeros((2, N))
+    vv[:, : min(N, v.shape[1])] = v[:, :N]
+    env = np.convolve(np.abs(vv[0]), np.ones(4410) / 4410, "same")
+    env = np.convolve((env > 0.01).astype(float), np.ones(8820) / 8820, "same")
+    out = out * (1 - 0.55 * env) * 0.55 + vv * 1.5
+    out = np.tanh(out * 1.2) / np.tanh(1.2)
+    out /= np.abs(out).max() / 0.95
 fade = np.minimum(1, (DUR - t_all) / 0.8)
 out *= fade
 pcm = (out.T * 32767).astype(np.int16)

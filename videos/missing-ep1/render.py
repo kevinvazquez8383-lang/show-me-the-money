@@ -347,6 +347,26 @@ def caption(ctx, text, t0, t1, T, y=1500, size=58, speaker=None, spk_color=TEAL,
     ctx.restore()
 
 
+def load_captions():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "narration.json")
+    caps = []
+    if not os.path.exists(path):
+        return caps
+    import json
+    for L in json.load(open(path)):
+        if not L.get("text"):
+            continue
+        n = len(L["text"].replace("*", ""))
+        cps = max(12.0, n / max(0.4, L["dur"]) * 1.15)
+        end = L["start"] + L["dur"] + L.get("hold", 0.35)
+        caps.append((L["text"], L["start"] - 0.08, end, dict(
+            y=L.get("y", 1500), size=L.get("size", 58), speaker=L.get("speaker"), cps=cps)))
+    return caps
+
+
+CAPTIONS = load_captions()
+
+
 def series_label(ctx, a):
     if a <= 0:
         return
@@ -1020,7 +1040,7 @@ def scene_street(ctx, T):
         post.append(("watcher", hx, hy, HR, smile))
 
     if 31.0 <= T < 36.25:
-        talk = 32.0 <= T < 35.4
+        talk = 32.4 <= T < 34.5
         sf = dict(mc=0.35, br=0.15, mo=(0.25 + 0.25 * abs(math.sin(T * 13))) if talk else 0.0)
         stick(ctx, 1965, GROUND, s=1.0, facing=-1, hip_y=1198,
               legs=[(1.35, -0.12), (1.45, -0.05)], arms=[(0.45, 1.35), (0.55, 1.45)],
@@ -1079,15 +1099,6 @@ def scene_street(ctx, T):
     rain(ctx, T)
     finish(ctx, T, flash)
 
-    caption(ctx, "11:47 PM. Walking home in the rain.", 4.5, 8.5, T)
-    caption(ctx, "Same street. Same route. Every night.", 8.8, 12.8, T)
-    caption(ctx, "But tonight, something was *different*.", 13.2, 16.3, T)
-    caption(ctx, "Wait...", 16.6, 20.8, T, size=110, cps=12)
-    caption(ctx, "Huh... looks just like you, man.", 32.0, 35.4, T, speaker="STRANGER")
-    caption(ctx, "He was *gone*. No footsteps. Nothing.", 37.2, 40.8, T)
-    caption(ctx, "Then the streetlight died.", 42.6, 45.0, T)
-    caption(ctx, "Someone was watching me... from the alley.", 46.0, 49.4, T)
-    caption(ctx, "And he wanted me to *follow*.", 51.6, 54.9, T)
 
 
 def ember(T):
@@ -1139,7 +1150,7 @@ def scene_hook(ctx, Tg):
     rain(ctx, Tg + 30)
     finish(ctx, Tg, flash)
     # dim the poster area slightly under the top title for legibility
-    a_what = ss(0.15, 0.4, Tg) * (1 - ss(3.4, 3.7, Tg))
+    a_what = ss(0.15, 0.4, Tg) * (1 - ss(4.0, 4.25, Tg))
     if a_what > 0:
         g = cairo.LinearGradient(0, 250, 0, 700)
         g.add_color_stop_rgba(0, 0, 0, 0, 0.75 * a_what)
@@ -1152,10 +1163,9 @@ def scene_hook(ctx, Tg):
         font(ctx, 140, "Inter Black", False)
         full = ctx.text_extents("WHAT IF...").x_advance
         text_l(ctx, s, W / 2 - full / 2, 455, 140, (1, 1, 1), a_what, family="Inter Black", bold=False)
-    caption(ctx, "...you found *your own face* on a missing poster?", 0.9, 3.6, Tg, y=1530, size=62)
     # title stamp
-    if Tg >= 3.6:
-        k = ss(3.6, 3.8, Tg)
+    if Tg >= 4.2:
+        k = ss(4.2, 4.35, Tg)
         sc = lerp(1.6, 1.0, k)
         a = k * (1 - ss(4.75, 5.0, Tg))
         ctx.save()
@@ -1186,8 +1196,6 @@ def scene_poster_insert(ctx, T):
     poster_closeup(ctx, T, cam, flicker(T, 4, 8, 0.05))
     rain(ctx, T)
     finish(ctx, T)
-    caption(ctx, "That's *my* name.", 21.5, 23.8, T)
-    caption(ctx, "Last seen: *December 1st, midnight*.", 23.9, 26.0, T)
 
 
 def bokeh_bg(ctx, T, tint=WARM, dim=1.0):
@@ -1221,8 +1229,6 @@ def scene_eli_close(ctx, T):
     ctx.restore()
     rain(ctx, T)
     finish(ctx, T)
-    caption(ctx, "Today is November 30th.", 26.3, 28.8, T)
-    caption(ctx, "That's *13 minutes* from now.", 28.9, 31.0, T)
 
 
 def scene_phone(ctx, T):
@@ -1297,14 +1303,12 @@ def scene_phone(ctx, T):
     darkness(ctx, 0.45, [("pt", cx, cy, 900, 0.9)])
     rain(ctx, T, 0.6)
     finish(ctx, T, vig=0.85)
-    caption(ctx, "11:59 PM.", 55.4, 56.9, T)
-    caption(ctx, "...and the number on the poster just *called me*.", 57.4, 58.8, T, cps=60)
 
 
 def scene_eli_phone(ctx, T):
-    """Story 58.8..63: terrified face lit from below by the phone."""
+    """Story 58.8..64.2: terrified face lit from below by the phone."""
     t = T - 58.8
-    bpm = lerp(85, 140, clamp(t / 3.8))
+    bpm = lerp(85, 140, clamp(t / 5.2))
     beat = (t * bpm / 60) % 1.0
     pulse = math.exp(-beat * 10) * 0.018
     g = cairo.LinearGradient(0, 0, 0, H)
@@ -1312,7 +1316,7 @@ def scene_eli_phone(ctx, T):
     g.add_color_stop_rgb(1, 0.02, 0.025, 0.05)
     ctx.set_source(g)
     ctx.paint()
-    z = 1.05 + 0.12 * ss(0, 3.8, t) + pulse
+    z = 1.05 + 0.14 * ss(0, 5.4, t) + pulse
     cam = (540, 920, z)
     ctx.save()
     apply_cam(ctx, *cam)
@@ -1333,14 +1337,13 @@ def scene_eli_phone(ctx, T):
     ctx.restore()
     rain(ctx, T, 0.5, 0.6)
     finish(ctx, T, vig=0.9)
-    caption(ctx, "*One minute* until I go missing.", 59.0, 62.5, T, size=64)
-    if T >= 62.6:
+    if T >= 64.2:
         ctx.set_source_rgb(0, 0, 0)
         ctx.paint()
 
 
 def scene_choice(ctx, T):
-    t = T - 63.0
+    t = T - 64.4
     ctx.set_source_rgb(0.02, 0.02, 0.03)
     ctx.paint()
     ctx.save()
@@ -1430,6 +1433,12 @@ def scene_choice(ctx, T):
 
 # ----------------------------------------------------------------------------- frame dispatch
 def draw(ctx, Tg):
+    draw_scene(ctx, Tg)
+    for text, t0, t1, o in CAPTIONS:
+        caption(ctx, text, t0, t1, Tg, **o)
+
+
+def draw_scene(ctx, Tg):
     if Tg < HOOK:
         scene_hook(ctx, Tg)
         return
@@ -1444,12 +1453,12 @@ def draw(ctx, Tg):
         scene_street(ctx, T)
     elif T < 58.8:
         scene_phone(ctx, T)
-    elif T < 63:
+    elif T < 64.4:
         scene_eli_phone(ctx, T)
     else:
         scene_choice(ctx, T)
-    if T < 63:
-        series_label(ctx, 0.85 * ss(4.0, 4.6, T) * (0 if 62.6 <= T else 1))
+    if T < 64.4:
+        series_label(ctx, 0.85 * ss(4.0, 4.6, T) * (0 if 64.2 <= T else 1))
 
 
 def render_frame(i):

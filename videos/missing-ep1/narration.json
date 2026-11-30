@@ -1,0 +1,155 @@
+[
+ {
+  "id": "whatif",
+  "text": null,
+  "start": 0.15,
+  "dur": 0.715,
+  "voice": "am_onyx"
+ },
+ {
+  "id": "hook",
+  "text": "...you found *your own face* on a missing poster?",
+  "start": 0.95,
+  "dur": 2.574,
+  "voice": "am_onyx",
+  "y": 1530,
+  "size": 62
+ },
+ {
+  "id": "walk",
+  "text": "11:47 PM. Walking home in the rain.",
+  "start": 5.5,
+  "dur": 3.528,
+  "voice": "am_onyx"
+ },
+ {
+  "id": "same",
+  "text": "Same street. Same route. Every night.",
+  "start": 10.0,
+  "dur": 2.365,
+  "voice": "am_onyx"
+ },
+ {
+  "id": "tonight",
+  "text": "But tonight, something was *different*.",
+  "start": 13.9,
+  "dur": 2.348,
+  "voice": "am_onyx"
+ },
+ {
+  "id": "wait",
+  "text": "Wait...",
+  "start": 17.6,
+  "dur": 0.724,
+  "voice": "am_onyx",
+  "size": 110,
+  "hold": 3.0
+ },
+ {
+  "id": "name",
+  "text": "That's *my* name.",
+  "start": 22.6,
+  "dur": 1.298,
+  "voice": "am_onyx"
+ },
+ {
+  "id": "seen",
+  "text": "Last seen: *December 1st, midnight*.",
+  "start": 24.3,
+  "dur": 2.539,
+  "voice": "am_onyx"
+ },
+ {
+  "id": "today",
+  "text": "Today is November 30th.",
+  "start": 27.7,
+  "dur": 2.155,
+  "voice": "am_onyx"
+ },
+ {
+  "id": "thirteen",
+  "text": "That's *13 minutes* from now.",
+  "start": 30.6,
+  "dur": 2.059,
+  "voice": "am_onyx"
+ },
+ {
+  "id": "stranger",
+  "text": "Huh... looks just like you, man.",
+  "start": 33.4,
+  "dur": 1.814,
+  "voice": "am_michael",
+  "speaker": "STRANGER"
+ },
+ {
+  "id": "gone",
+  "text": "He was *gone*. No footsteps. Nothing.",
+  "start": 38.2,
+  "dur": 2.515,
+  "voice": "am_onyx"
+ },
+ {
+  "id": "died",
+  "text": "Then the streetlight died.",
+  "start": 43.6,
+  "dur": 1.845,
+  "voice": "am_onyx"
+ },
+ {
+  "id": "watching",
+  "text": "Someone was watching me... from the alley.",
+  "start": 47.0,
+  "dur": 2.596,
+  "voice": "am_onyx"
+ },
+ {
+  "id": "follow",
+  "text": "And he wanted me to *follow*.",
+  "start": 52.8,
+  "dur": 1.94,
+  "voice": "am_onyx"
+ },
+ {
+  "id": "clock",
+  "text": "11:59 PM.",
+  "start": 56.3,
+  "dur": 1.836,
+  "voice": "am_onyx"
+ },
+ {
+  "id": "called",
+  "text": "...and the number on the poster just *called me*.",
+  "start": 58.7,
+  "dur": 2.713,
+  "voice": "am_onyx"
+ },
+ {
+  "id": "minute",
+  "text": "*One minute* until I go missing.",
+  "start": 62.2,
+  "dur": 2.219,
+  "voice": "am_onyx",
+  "size": 64
+ },
+ {
+  "id": "choice1",
+  "text": null,
+  "start": 66.0,
+  "dur": 1.372,
+  "voice": "am_onyx"
+ },
+ {
+  "id": "choice2",
+  "text": null,
+  "start": 67.9,
+  "dur": 2.45,
+  "voice": "am_onyx"
+ },
+ {
+  "id": "choice3",
+  "text": null,
+  "start": 71.3,
+  "dur": 1.651,
+  "voice": "am_onyx"
+ }
+]
