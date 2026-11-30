@@ -20,14 +20,15 @@ KDIR = os.environ.get("KOKORO_DIR", "kokoro")
 DUR = 77.0
 SR = 24000
 
-NARR = dict(voice="am_onyx", speed=0.85)
-STRANGER = dict(voice="am_michael", speed=0.95)
+# Narrator = smooth blend of Kokoro's best-rated male voices (michael: warm/smooth, fenrir: deeper).
+NARR = dict(voice={"am_michael": 0.6, "am_fenrir": 0.4}, speed=0.92)
+STRANGER = dict(voice={"am_puck": 1.0}, speed=1.0)
 
 # id, spoken text, caption text (None = no caption), start (GLOBAL s), voice cfg, caption opts
 LINES = [
     ("whatif", "What if...", None, 0.15, NARR, {}),
     ("hook", "you found your own face... on a missing poster?",
-     "...you found *your own face* on a missing poster?", 0.95, dict(NARR, speed=0.9), dict(y=1530, size=62)),
+     "...you found *your own face* on a missing poster?", 0.95, NARR, dict(y=1530, size=62)),
     ("walk", "Eleven forty-seven P M. Walking home in the rain.", "11:47 PM. Walking home in the rain.", 5.5, NARR, {}),
     ("same", "Same street. Same route. Every night.", "Same street. Same route. Every night.", 10.0, NARR, {}),
     ("tonight", "But tonight... something was different.", "But tonight, something was *different*.", 13.9, NARR, {}),
@@ -52,13 +53,38 @@ LINES = [
 ]
 
 
+def style(voices, mix):
+    return sum(voices[name] * w for name, w in mix.items()).astype(np.float32)
+
+
+def reverb_ir(sr, length=1.4, predelay=0.018, seed=3):
+    """Smooth synthetic room: decaying filtered noise (no metallic echoes)."""
+    rng = np.random.default_rng(seed)
+    n = int(length * sr)
+    t = np.arange(n) / sr
+    ir = rng.standard_normal(n) * np.exp(-t * 4.2)
+    # darken the tail progressively (one-pole lowpass with rising coefficient via FFT blend)
+    X = np.fft.rfft(ir)
+    f = np.fft.rfftfreq(n, 1 / sr)
+    ir = np.fft.irfft(X / (1 + (f / 4500) ** 2), n)
+    ir = np.concatenate([np.zeros(int(predelay * sr)), ir])
+    return ir / np.sqrt((ir ** 2).sum())
+
+
+def fft_convolve(x, h):
+    n = len(x) + len(h) - 1
+    m = 1 << (n - 1).bit_length()
+    return np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(h, m), m)[: len(x)]
+
+
 def main():
     k = Kokoro(os.path.join(KDIR, "model.onnx"), os.path.join(KDIR, "voices.npz"))
+    voices = np.load(os.path.join(KDIR, "voices.npz"))
     track = np.zeros(int(DUR * SR), dtype=np.float32)
     meta = []
     prev_end = 0.0
     for lid, spoken, cap, start, cfg, opts in LINES:
-        a, sr = k.create(spoken, voice=cfg["voice"], speed=cfg["speed"], lang="en-us")
+        a, sr = k.create(spoken, voice=style(voices, cfg["voice"]), speed=cfg["speed"], lang="en-us")
         assert sr == SR
         # trim leading/trailing silence
         nz = np.where(np.abs(a) > 0.01)[0]
@@ -69,7 +95,8 @@ def main():
         i = int(start * SR)
         track[i:i + len(a)] += a[: len(track) - i]
         prev_end = start + dur
-        meta.append(dict(id=lid, text=cap, start=start, dur=round(dur, 3), voice=cfg["voice"], **opts))
+        meta.append(dict(id=lid, text=cap, start=start, dur=round(dur, 3),
+                         voice="+".join(cfg["voice"]), **opts))
         print(f"{lid:10s} {start:6.2f} -> {start + dur:6.2f}  ({dur:.2f}s)")
     track /= max(1e-6, np.abs(track).max()) / 0.9
     pcm = (track * 32767).astype(np.int16)
@@ -78,15 +105,26 @@ def main():
         w.setsampwidth(2)
         w.setframerate(SR)
         w.writeframes(pcm.tobytes())
-    # dark & calm FX: ~1.3 semitone pitch drop (tempo preserved), low warmth, gentle
-    # compression, subtle short room reverb.
-    fx = ("asetrate=24000*0.93,aresample=44100,atempo=1.0753,"
-          "equalizer=f=140:t=q:w=1.0:g=3,equalizer=f=3500:t=q:w=1.5:g=-2,highpass=f=60,"
-          "acompressor=threshold=-20dB:ratio=3:attack=10:release=200,"
-          "aecho=0.85:0.6:45|95|160:0.22|0.14|0.08,"
-          "pan=stereo|c0=c0|c1=c0,apad=whole_dur=77")
+    # smooth & intimate: no pitch shifting (it caused the choppy/robotic sound), gentle warmth,
+    # soften harsh highs, light compression, then a soft natural reverb.
+    fx = ("aresample=44100:resampler=soxr,highpass=f=70,"
+          "equalizer=f=180:t=q:w=1.0:g=2.5,equalizer=f=6500:t=q:w=1.2:g=-3,"
+          "acompressor=threshold=-22dB:ratio=2:attack=15:release=250:makeup=2,apad=whole_dur=77")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "narration_dry.wav", "-af", fx,
-                    "-ar", "44100", "-t", str(DUR), "narration.wav"], check=True)
+                    "-ar", "44100", "-t", str(DUR), "narration_eq.wav"], check=True)
+    with wave.open("narration_eq.wav", "rb") as w:
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16) / 32768.0
+    irL, irR = reverb_ir(44100, seed=3), reverb_ir(44100, seed=4)
+    wet = 0.16
+    L = x + wet * fft_convolve(x, irL)
+    R = x + wet * fft_convolve(x, irR)
+    st = np.stack([L, R], 1)
+    st /= np.abs(st).max() / 0.9
+    with wave.open("narration.wav", "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(44100)
+        w.writeframes((st * 32767).astype(np.int16).tobytes())
     with open("narration.json", "w") as f:
         json.dump(meta, f, indent=1)
     print("wrote narration.wav, narration.json")
