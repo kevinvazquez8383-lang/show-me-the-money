@@ -119,8 +119,10 @@ def main():
                     "-ar", "44100", "-t", str(DUR), "narration_eq.wav"], check=True)
     with wave.open("narration_eq.wav", "rb") as w:
         x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16) / 32768.0
-    irL, irR = reverb_ir(44100, seed=3), reverb_ir(44100, seed=4)
-    wet = 0.2
+    # barely-there small room: short, dry and close (big tails made it sound 'botty')
+    irL = reverb_ir(44100, length=0.45, predelay=0.008, seed=3)
+    irR = reverb_ir(44100, length=0.45, predelay=0.008, seed=4)
+    wet = 0.05
     L = x + wet * fft_convolve(x, irL)
     R = x + wet * fft_convolve(x, irR)
     st = np.stack([L, R], 1)
