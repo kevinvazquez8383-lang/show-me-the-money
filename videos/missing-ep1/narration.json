@@ -3,80 +3,129 @@
   "id": "whatif",
   "text": null,
   "start": 0.15,
-  "dur": 0.731,
-  "voice": "am_michael+am_fenrir"
+  "dur": 0.809,
+  "voice": "am_michael"
  },
  {
   "id": "hook",
   "text": "...you found *your own face* on a missing poster?",
-  "start": 0.95,
-  "dur": 2.711,
-  "voice": "am_michael+am_fenrir",
+  "start": 1.0,
+  "dur": 2.778,
+  "voice": "am_michael",
   "y": 1530,
   "size": 62
  },
  {
-  "id": "walk",
-  "text": "11:47 PM. Walking home in the rain.",
+  "id": "time",
+  "text": "11:47 PM.",
   "start": 5.5,
-  "dur": 3.685,
-  "voice": "am_michael+am_fenrir"
+  "dur": 1.885,
+  "voice": "am_michael"
+ },
+ {
+  "id": "me",
+  "text": "My name is Eli Marsh. I work nights. I live alone.",
+  "start": 7.4,
+  "dur": 3.442,
+  "voice": "am_michael"
+ },
+ {
+  "id": "notice",
+  "text": "If I disappeared tonight... *nobody* would even notice.",
+  "start": 11.6,
+  "dur": 3.263,
+  "voice": "am_michael"
  },
  {
   "id": "same",
   "text": "Same street. Same route. Every night.",
-  "start": 10.0,
-  "dur": 2.363,
-  "voice": "am_michael+am_fenrir"
+  "start": 15.3,
+  "dur": 2.387,
+  "voice": "am_michael"
  },
  {
   "id": "tonight",
   "text": "But tonight, something was *different*.",
-  "start": 13.9,
-  "dur": 1.957,
-  "voice": "am_michael+am_fenrir"
+  "start": 17.9,
+  "dur": 2.057,
+  "voice": "am_michael"
  },
  {
   "id": "wait",
   "text": "Wait...",
-  "start": 17.6,
-  "dur": 0.682,
-  "voice": "am_michael+am_fenrir",
+  "start": 20.8,
+  "dur": 0.697,
+  "voice": "am_michael",
   "size": 110,
-  "hold": 3.0
+  "hold": 2.6
+ },
+ {
+  "id": "face",
+  "text": "That's *my face*.",
+  "start": 25.4,
+  "dur": 1.136,
+  "voice": "am_michael"
  },
  {
   "id": "name",
-  "text": "That's *my* name.",
-  "start": 22.6,
-  "dur": 1.006,
-  "voice": "am_michael+am_fenrir"
+  "text": "My name.",
+  "start": 26.7,
+  "dur": 0.817,
+  "voice": "am_michael"
  },
  {
   "id": "seen",
   "text": "Last seen: *December 1st, midnight*.",
-  "start": 24.3,
-  "dur": 2.413,
-  "voice": "am_michael+am_fenrir"
+  "start": 27.8,
+  "dur": 2.431,
+  "voice": "am_michael"
+ },
+ {
+  "id": "closer",
+  "text": "Then I looked closer at the photo.",
+  "start": 30.7,
+  "dur": 2.334,
+  "voice": "am_michael"
+ },
+ {
+  "id": "here",
+  "text": "It was taken *right here*. Tonight.",
+  "start": 33.2,
+  "dur": 2.142,
+  "voice": "am_michael"
+ },
+ {
+  "id": "behind",
+  "text": "And someone was standing *behind me*.",
+  "start": 35.6,
+  "dur": 2.265,
+  "voice": "am_michael"
+ },
+ {
+  "id": "nothing",
+  "text": "Nothing. Just the rain.",
+  "start": 40.4,
+  "dur": 1.465,
+  "voice": "am_michael"
  },
  {
   "id": "today",
   "text": "Today is November 30th.",
-  "start": 27.7,
-  "dur": 1.769,
-  "voice": "am_michael+am_fenrir"
+  "start": 43.4,
+  "dur": 2.016,
+  "voice": "am_michael"
  },
  {
   "id": "thirteen",
   "text": "That's *13 minutes* from now.",
-  "start": 30.6,
-  "dur": 1.731,
-  "voice": "am_michael+am_fenrir"
+  "start": 45.6,
+  "dur": 1.799,
+  "voice": "am_michael"
  },
  {
   "id": "stranger",
   "text": "Huh... looks just like you, man.",
-  "start": 33.4,
+  "start": 50.4,
   "dur": 1.379,
   "voice": "am_puck",
   "speaker": "STRANGER"
@@ -84,72 +133,132 @@
  {
   "id": "gone",
   "text": "He was *gone*. No footsteps. Nothing.",
-  "start": 38.2,
-  "dur": 2.197,
-  "voice": "am_michael+am_fenrir"
+  "start": 55.2,
+  "dur": 2.2,
+  "voice": "am_michael"
  },
  {
   "id": "died",
   "text": "Then the streetlight died.",
-  "start": 43.6,
-  "dur": 1.487,
-  "voice": "am_michael+am_fenrir"
+  "start": 60.6,
+  "dur": 1.596,
+  "voice": "am_michael"
  },
  {
   "id": "watching",
   "text": "Someone was watching me... from the alley.",
-  "start": 47.0,
-  "dur": 2.511,
-  "voice": "am_michael+am_fenrir"
+  "start": 64.0,
+  "dur": 2.546,
+  "voice": "am_michael"
  },
  {
   "id": "follow",
   "text": "And he wanted me to *follow*.",
-  "start": 52.8,
-  "dur": 1.477,
-  "voice": "am_michael+am_fenrir"
+  "start": 69.8,
+  "dur": 1.605,
+  "voice": "am_michael"
+ },
+ {
+  "id": "rang",
+  "text": "Then my phone rang.",
+  "start": 73.6,
+  "dur": 1.321,
+  "voice": "am_michael"
+ },
+ {
+  "id": "number",
+  "text": "It was the number from the *poster*.",
+  "start": 75.3,
+  "dur": 1.994,
+  "voice": "am_michael"
+ },
+ {
+  "id": "move",
+  "text": "I couldn't move.",
+  "start": 78.2,
+  "dur": 1.102,
+  "voice": "am_michael"
+ },
+ {
+  "id": "left",
+  "text": "They left a voicemail.",
+  "start": 80.8,
+  "dur": 1.402,
+  "voice": "am_michael"
+ },
+ {
+  "id": "vm1",
+  "text": "Eli... it's me. *Don't follow him.* Whatever he says... don't follow him.",
+  "start": 83.4,
+  "dur": 4.14,
+  "voice": "am_michael",
+  "speaker": "VOICEMAIL",
+  "spk": "red"
+ },
+ {
+  "id": "vm2",
+  "text": "Call me back... before *midnight*.",
+  "start": 88.2,
+  "dur": 1.807,
+  "voice": "am_michael",
+  "speaker": "VOICEMAIL",
+  "spk": "red"
+ },
+ {
+  "id": "myvoice",
+  "text": "It was *my* voice.",
+  "start": 90.9,
+  "dur": 1.28,
+  "voice": "am_michael"
+ },
+ {
+  "id": "stepped",
+  "text": "He stepped out of the alley.",
+  "start": 93.6,
+  "dur": 1.487,
+  "voice": "am_michael"
  },
  {
   "id": "clock",
   "text": "11:59 PM.",
-  "start": 56.3,
-  "dur": 1.34,
-  "voice": "am_michael+am_fenrir"
- },
- {
-  "id": "called",
-  "text": "...and the number on the poster just *called me*.",
-  "start": 58.7,
-  "dur": 2.632,
-  "voice": "am_michael+am_fenrir"
+  "start": 96.2,
+  "dur": 1.375,
+  "voice": "am_michael"
  },
  {
   "id": "minute",
   "text": "*One minute* until I go missing.",
-  "start": 62.2,
-  "dur": 1.98,
-  "voice": "am_michael+am_fenrir",
+  "start": 100.3,
+  "dur": 2.013,
+  "voice": "am_michael",
   "size": 64
  },
  {
   "id": "choice1",
   "text": null,
-  "start": 66.0,
-  "dur": 1.105,
-  "voice": "am_michael+am_fenrir"
+  "start": 104.5,
+  "dur": 1.13,
+  "voice": "am_michael"
  },
  {
   "id": "choice2",
   "text": null,
-  "start": 67.9,
-  "dur": 2.28,
-  "voice": "am_michael+am_fenrir"
+  "start": 106.2,
+  "dur": 1.719,
+  "voice": "am_michael"
  },
  {
   "id": "choice3",
   "text": null,
-  "start": 71.3,
-  "dur": 1.524,
-  "voice": "am_michael+am_fenrir"
+  "start": 108.4,
+  "dur": 2.866,
+  "voice": "am_michael"
+ },
+ {
+  "id": "choice4",
+  "text": null,
+  "start": 111.8,
+  "dur": 1.528,
+  "voice": "am_michael"
  }
 ]

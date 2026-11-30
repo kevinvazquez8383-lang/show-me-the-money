@@ -16,7 +16,7 @@ import cairo
 import numpy as np
 
 W, H, FPS = 1080, 1920, 30
-DUR = 77.0
+DUR = 118.0
 N = int(DUR * FPS)
 PI = math.pi
 HOOK = 5.0      # global seconds of "what if" hook; everything after is story time T = global - 1
@@ -360,7 +360,8 @@ def load_captions():
         cps = max(12.0, n / max(0.4, L["dur"]) * 1.15)
         end = L["start"] + L["dur"] + L.get("hold", 0.35)
         caps.append((L["text"], L["start"] - 0.08, end, dict(
-            y=L.get("y", 1500), size=L.get("size", 58), speaker=L.get("speaker"), cps=cps)))
+            y=L.get("y", 1500), size=L.get("size", 58), speaker=L.get("speaker"), cps=cps,
+            spk_color=RED if L.get("spk") == "red" else TEAL)))
     return caps
 
 
@@ -404,6 +405,8 @@ def draw_face(ctx, hx, hy, HR, facing, fc, color, show_brows=True):
             ctx.stroke()
     mx, my = hx + fx, hy + HR * 0.40
     mwid = HR * 0.46
+    if fc.get("nomouth"):
+        return
     if mo > 0.05:
         ctx.save()
         ctx.translate(mx, my + HR * 0.04)
@@ -618,7 +621,7 @@ def stick(ctx, x, yg, s=1.0, facing=1, walk_p=0.0, walk_amt=0.0, arms=None, legs
 
 
 # ----------------------------------------------------------------------------- props
-def poster(ctx, cx, cy, w, h, rot=0.0, wet=1.0):
+def poster(ctx, cx, cy, w, h, rot=0.0, wet=1.0, figure=0.07):
     ctx.save()
     ctx.translate(cx, cy)
     ctx.rotate(rot)
@@ -671,6 +674,31 @@ def poster(ctx, cx, cy, w, h, rot=0.0, wet=1.0):
     ctx.rectangle(-pw / 2, py - ph / 2, pw, ph)
     ctx.clip()
     s2 = ph / 300.0 * 1.6
+    # background of the photo: the same streetlight... and someone standing behind him
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.set_source_rgb(0.12, 0.12, 0.14)
+    ctx.set_line_width(pw * 0.025)
+    ctx.move_to(-pw * 0.36, py + ph / 2)
+    ctx.line_to(-pw * 0.36, py - ph * 0.38)
+    ctx.line_to(-pw * 0.27, py - ph * 0.42)
+    ctx.stroke()
+    ctx.arc(-pw * 0.25, py - ph * 0.40, pw * 0.03, 0, 2 * PI)
+    ctx.set_source_rgb(0.55, 0.52, 0.42)
+    ctx.fill()
+    ctx.set_line_width(max(0.6, pw * 0.003))
+    ctx.set_source_rgba(0.6, 0.6, 0.65, 0.35)
+    for i in range(18):
+        rx = (hsh(i, 41) - 0.5) * pw
+        ry = py + (hsh(i, 42) - 0.5) * ph
+        ctx.move_to(rx, ry)
+        ctx.line_to(rx + pw * 0.012, ry - ph * 0.06)
+    ctx.stroke()
+    if figure > 0:
+        ctx.push_group()
+        stick(ctx, pw * 0.31, py + ph * 0.5 + ph * 0.02, s=s2 * 0.42, facing=0, acc=("fedora", "coat"),
+              face=dict(nomouth=True), color=(0.5, 0.5, 0.55), T=0, wind=0)
+        ctx.pop_group_to_source()
+        ctx.paint_with_alpha(figure)
     stick(ctx, 0, py - ph * 0.06 + 301 * s2, s=s2, facing=0, face=dict(mc=0.35, br=0.1),
           acc=("scarf",), color=(0.86, 0.86, 0.86), arms=[(0.1, 0.1), (0.1, 0.1)], T=0, wind=0)
     ctx.restore()
@@ -708,7 +736,7 @@ def poster(ctx, cx, cy, w, h, rot=0.0, wet=1.0):
 def _make_buildings():
     rng = np.random.default_rng(3)
     out = []
-    for lo, hi in ((-800, 1340), (1500, 3400)):
+    for lo, hi in ((-2000, 1340), (1500, 3400)):
         x = lo
         while x < hi:
             w = int(rng.integers(220, 340))
@@ -728,7 +756,7 @@ def _make_buildings():
 
 
 BUILDINGS = _make_buildings()
-LAMPS = [300, 1000, 1700, 2400]
+LAMPS = [-1100, -400, 300, 1000, 1700, 2400]
 GROUND = 1300
 
 
@@ -835,20 +863,20 @@ def draw_street_bg(ctx, T, cam_x0, cam_x1, alley_bulb=0.0):
     ctx.set_source_rgb(*(scale_col((1, 0.85, 0.6), alley_bulb) if alley_bulb > 0.05 else (0.15, 0.15, 0.15)))
     ctx.fill()
     # sidewalk + road
-    ctx.rectangle(-900, GROUND, 4400, 48)
+    ctx.rectangle(-2400, GROUND, 6000, 48)
     ctx.set_source_rgb(0.085, 0.09, 0.105)
     ctx.fill()
-    ctx.rectangle(-900, GROUND + 48, 4400, 8)
+    ctx.rectangle(-2400, GROUND + 48, 6000, 8)
     ctx.set_source_rgb(0.13, 0.135, 0.15)
     ctx.fill()
-    ctx.rectangle(-900, GROUND + 56, 4400, 1400)
+    ctx.rectangle(-2400, GROUND + 56, 6000, 1400)
     g = cairo.LinearGradient(0, GROUND + 56, 0, 2300)
     g.add_color_stop_rgb(0, 0.035, 0.04, 0.055)
     g.add_color_stop_rgb(1, 0.015, 0.017, 0.025)
     ctx.set_source(g)
     ctx.fill()
     ctx.set_source_rgb(0.12, 0.12, 0.10)
-    for i in range(-6, 30):
+    for i in range(-16, 30):
         ctx.rectangle(i * 160, 1640, 80, 9)
     ctx.fill()
     # bench + bus sign
@@ -919,6 +947,8 @@ def eli_state(T):
     if T < 16.4:
         k = (T - 15.9) / 0.5
         return dict(x=1822 - 42 * k, facing=-1, walk_p=walk_rate * (T - 15.9) * 0.8, walk_amt=0.5)
+    if T >= 55.0:
+        return dict(x=1830 + 22 * (T - 55), facing=-1, walk_p=-(T - 55) * 5, walk_amt=0.35)
     if T < 46.2:
         x = 1780
         if T >= 45.3:
@@ -929,6 +959,8 @@ def eli_state(T):
 
 
 def eli_facing(T):
+    if 27.0 <= T < 29.6:
+        return 1
     if 32.6 <= T < 35.5:
         return 1
     if T >= 36.7 and T < 41.2:
@@ -942,6 +974,13 @@ def eli_face(T):
     if T < 18.0:
         k = ss(16.4, 16.7, T)
         return dict(br=1.2 * k, mo=0.45 * k, bt=0.1)
+    if 26.0 <= T < 31.0:
+        if T < 27.0:
+            return dict(bt=0.8, br=0.5, mw=0.5)
+        if T < 28.0:
+            k = ss(27.0, 27.2, T)
+            return dict(br=1.3 * k, mo=0.55 * k, bt=0.4)
+        return dict(bt=0.85, br=0.5, mw=0.4, look=math.sin(T * 2.5) * 0.9)
     if T < 32.6:
         return dict(bt=0.7, br=0.4, mw=0.35)
     if T < 35.5:
@@ -973,7 +1012,7 @@ def lamp_level(x, T):
 def street_cam(T):
     if T < 16.5:
         x = eli_state(T)["x"]
-        return (clamp(x, 540, 1740), 960, 1.0)
+        return (clamp(x, -900, 1740), 960, 1.0)
     if T < 22:
         k = ss(16.5, 20.8, T)
         return (1740 + 20 * k, lerp(960, 1080, k), lerp(1.0, 1.55, k))
@@ -982,8 +1021,10 @@ def street_cam(T):
         return (1850 - d, 1080, 1.3 + 0.004 * (T - 31))
     if T < 49.5:
         return (1600, 1040, 1.05 + 0.006 * (T - 41))
-    k = ss(49.5, 55, T)
-    return (1420, 1100, lerp(2.3, 2.55, k))
+    if T < 55:
+        k = ss(49.5, 55, T)
+        return (1420, 1100, lerp(2.3, 2.55, k))
+    return (1680, 1050, 1.12 + 0.02 * (T - 55))
 
 
 # ----------------------------------------------------------------------------- scenes
@@ -1018,26 +1059,22 @@ def scene_street(ctx, T):
     post = []
     show_watcher = T >= 41.0
     if show_watcher:
-        beck = 0.0
-        smile = 0.0
-        if T >= 50.5:
-            smile = ss(50.5, 51.8, T)
+        smile = watcher_smile(T)
         arms = [(0.1, 0.12), (0.12, 0.15)]
-        if T >= 51.6:
+        wx, wfacing, wwalk, wp = 1420, 0, 0.0, 0.0
+        if 51.6 <= T < 55:
             curl = (math.sin((T - 51.6) * 5.5) + 1) / 2
             arms = [(0.1, 0.12), (1.45, lerp(1.0, 2.7, curl))]
+        if T >= 55:   # steps out of the alley toward Eli
+            wx = 1420 + 60 * (T - 55)
+            wfacing, wwalk, wp, arms = 0, 0.45, (T - 55) * 3.6, None
         wcol = (0.42, 0.42, 0.46) if T < 45 else (0.6, 0.6, 0.64)
-        info = stick(ctx, 1420, GROUND - 6, s=0.98, facing=0, arms=arms, acc=("fedora", "coat"),
-                     face=dict(mc=0.0), color=wcol, T=T, lw=6.5)
+        info = stick(ctx, wx, GROUND - 6, s=0.98, facing=wfacing, arms=arms, walk_amt=wwalk, walk_p=wp,
+                     acc=("fedora", "coat"), face=dict(nomouth=True), color=wcol, T=T, lw=6.5)
         hx, hy = info["head"]
         HR = info["HR"]
-        # cigarette
-        ctx.set_line_width(3)
-        ctx.set_source_rgb(0.7, 0.7, 0.7)
-        ctx.move_to(hx + HR * 0.15, hy + HR * 0.45)
-        ctx.line_to(hx + HR * 0.6, hy + HR * 0.5)
-        ctx.stroke()
-        post.append(("watcher", hx, hy, HR, smile))
+        mouth = watcher_mouth(hx, hy, HR, smile)
+        post.append(("watcher", hx, hy, HR, smile, mouth))
 
     if 31.0 <= T < 36.25:
         talk = 32.4 <= T < 34.5
@@ -1060,7 +1097,7 @@ def scene_street(ctx, T):
     if alley_bulb > 0:
         lights.append(("pt", 1366, 945, 330, alley_bulb))
     if show_watcher:
-        lights.append(("pt", hx + HR * 0.62, hy + HR * 0.5, 70, 0.6 * ember(T)))
+        lights.append(("pt", mouth[5][0], mouth[5][1], 70, 0.6 * ember(T)))
     dark = 0.80
     if T >= 42.5:
         dark = 0.86
@@ -1080,25 +1117,55 @@ def scene_street(ctx, T):
     ripples(ctx, T, vx0, vx1)
     for p in post:
         if p[0] == "watcher":
-            _, hx, hy, HR, smile = p
-            e = ember(T)
-            glow(ctx, hx + HR * 0.62, hy + HR * 0.5, 26, (1.0, 0.45, 0.1), 0.9 * e)
-            glow(ctx, hx + HR * 0.62, hy + HR * 0.5, 6, (1.0, 0.8, 0.5), 1.0 * e)
+            _, hx, hy, HR, smile, (left, c1, c2, right, cig0, cig1) = p
+            vis = 0.12 + 0.68 * ss(45.0, 45.3, T)
+            ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+            # one mouth: dim flat line that curls into a bright grin
+            col = lerp(0.6, 1.0, smile)
+            ctx.move_to(*left)
+            ctx.curve_to(*c1, *c2, *right)
+            ctx.set_line_width(HR * lerp(0.09, 0.13, smile))
+            ctx.set_source_rgba(col, col, col, max(vis, smile))
+            ctx.stroke()
             if smile > 0:
-                ctx.set_line_cap(cairo.LINE_CAP_ROUND)
-                mx, my = hx, hy + HR * 0.42
-                wd = HR * 0.75 * (0.5 + 0.5 * smile)
-                ctx.move_to(mx - wd, my - HR * 0.12)
-                ctx.curve_to(mx - wd * 0.4, my + HR * 0.32, mx + wd * 0.4, my + HR * 0.32, mx + wd, my - HR * 0.12)
-                ctx.set_line_width(HR * 0.13)
-                ctx.set_source_rgba(1, 1, 1, smile)
-                ctx.stroke()
-                glow(ctx, mx, my + HR * 0.1, HR * 1.0, (1, 1, 1), 0.12 * smile)
+                glow(ctx, hx, hy + HR * 0.5, HR * 1.0, (1, 1, 1), 0.12 * smile)
+            # cigarette held in the mouth corner
+            ctx.move_to(*cig0)
+            ctx.line_to(*cig1)
+            ctx.set_line_width(HR * 0.09)
+            ctx.set_source_rgba(0.85, 0.85, 0.85, max(vis, 0.5 * ember(T)))
+            ctx.stroke()
+            e = ember(T)
+            glow(ctx, cig1[0], cig1[1], 26, (1.0, 0.45, 0.1), 0.9 * e)
+            glow(ctx, cig1[0], cig1[1], 6, (1.0, 0.8, 0.5), 1.0 * e)
     ctx.restore()
 
     rain(ctx, T)
     finish(ctx, T, flash)
 
+
+
+def watcher_mouth(hx, hy, HR, smile):
+    """Returns mouth curve points and cigarette (start, end); everything moves with the smile."""
+    mx, my = hx, hy + HR * 0.42
+    wd = HR * lerp(0.30, 0.74, smile)
+    lift = HR * 0.13 * smile
+    sag = HR * 0.30 * smile
+    left = (mx - wd, my - lift)
+    right = (mx + wd, my - lift)
+    c1 = (mx - wd * 0.4, my + sag)
+    c2 = (mx + wd * 0.4, my + sag)
+    a = -0.12 - 0.5 * smile               # cigarette tilts up as the grin widens
+    L = HR * 0.55
+    cig0 = (right[0] - HR * 0.06, right[1])
+    cig1 = (cig0[0] + math.cos(a) * L, cig0[1] + math.sin(a) * L)
+    return left, c1, c2, right, cig0, cig1
+
+
+def watcher_smile(T):
+    if T >= 55:
+        return 1.0
+    return ss(50.5, 51.8, T) if T >= 50.5 else 0.0
 
 
 def ember(T):
@@ -1108,7 +1175,7 @@ def ember(T):
     return base * (0.55 + 0.45 * (0.5 + 0.5 * math.sin(T * 1.7)))
 
 
-def poster_closeup(ctx, T, cam, flick=1.0, flash=0.0):
+def poster_closeup(ctx, T, cam, flick=1.0, flash=0.0, figure=0.07):
     # background: wet wall w/ bokeh
     g = cairo.LinearGradient(0, 0, 0, H)
     g.add_color_stop_rgb(0, 0.03, 0.035, 0.05)
@@ -1127,7 +1194,7 @@ def poster_closeup(ctx, T, cam, flick=1.0, flash=0.0):
     g.add_color_stop_rgb(1, 0.06, 0.065, 0.08)
     ctx.set_source(g)
     ctx.fill()
-    poster(ctx, 540, 930, 660, 890, -0.025)
+    poster(ctx, 540, 930, 660, 890, -0.025, figure=figure)
     ctx.restore()
     dark = 0.62 * (1 - 0.7 * flash)
     lights = [("cone", 540, -250, 1700, 900, 0.9 * flick), ("pt", 540, 800, 700, 0.5 * flick)]
@@ -1231,19 +1298,7 @@ def scene_eli_close(ctx, T):
     finish(ctx, T)
 
 
-def scene_phone(ctx, T):
-    """Story 55..58.8: phone screen."""
-    bokeh_bg(ctx, T, BLUE, 0.6)
-    cx, cy = 540, 900
-    z = 1.0 + 0.03 * (T - 55)
-    buzz = 0.0
-    if 57.0 <= T < 57.7:
-        buzz = math.sin(T * 120) * 6
-    ctx.save()
-    ctx.translate(cx + buzz, cy)
-    ctx.scale(z, z)
-    ctx.rotate(-0.04)
-    pw, ph = 560, 1060
+def draw_phone_body(ctx, pw, ph):
     glow(ctx, 0, 0, 800, BLUE, 0.2)
     rrect(ctx, -pw / 2 - 16, -ph / 2 - 16, pw + 32, ph + 32, 70)
     ctx.set_source_rgb(0.05, 0.05, 0.06)
@@ -1254,38 +1309,9 @@ def scene_phone(ctx, T):
     g.add_color_stop_rgb(1, 0.16, 0.08, 0.22)
     ctx.set_source(g)
     ctx.fill()
-    text_c(ctx, "Monday, November 30", 0, -300, 38, (0.85, 0.88, 1.0), family="Inter")
-    text_c(ctx, "11:59", 0, -120, 200, (1, 1, 1), family="Inter Display Light", bold=False)
-    # notification
-    if T >= 57.0:
-        k = ss(57.0, 57.35, T)
-        ny = lerp(-ph / 2 - 160, 60, k)
-        rrect(ctx, -pw / 2 + 28, ny, pw - 56, 150, 30)
-        ctx.set_source_rgba(0.92, 0.92, 0.96, 0.92)
-        ctx.fill()
-        ctx.arc(-pw / 2 + 90, ny + 75, 32, 0, 2 * PI)
-        ctx.set_source_rgb(*RED)
-        ctx.fill()
-        # phone glyph
-        ctx.set_source_rgb(1, 1, 1)
-        ctx.set_line_width(7)
-        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
-        ctx.arc(-pw / 2 + 90, ny + 75, 15, PI * 0.75, PI * 1.75)
-        ctx.stroke()
-        text_l(ctx, "Missed call", -pw / 2 + 140, ny + 65, 34, (0.1, 0.1, 0.12))
-        text_l(ctx, "555-0133", -pw / 2 + 140, ny + 110, 34, (0.75, 0.08, 0.1), family="Inter")
-    # drops on glass
-    for i in range(14):
-        dx = (hsh(i, 31) - 0.5) * pw * 0.9
-        dy = (hsh(i, 32) - 0.5) * ph * 0.9
-        r = 6 + 12 * hsh(i, 33)
-        ctx.arc(dx, dy, r, 0, 2 * PI)
-        ctx.set_source_rgba(0.7, 0.8, 1.0, 0.12)
-        ctx.fill()
-        ctx.arc(dx - r * 0.3, dy - r * 0.3, r * 0.3, 0, 2 * PI)
-        ctx.set_source_rgba(1, 1, 1, 0.25)
-        ctx.fill()
-    # hand (stick fingers)
+
+
+def draw_phone_hand(ctx, pw):
     ctx.set_source_rgb(0.75, 0.75, 0.78)
     ctx.set_line_width(26)
     ctx.set_line_cap(cairo.LINE_CAP_ROUND)
@@ -1299,10 +1325,183 @@ def scene_phone(ctx, T):
         ctx.move_to(pw / 2 + 10, fy)
         ctx.line_to(pw / 2 - 30, fy + 30)
         ctx.stroke()
+
+
+def notif(ctx, pw, ny, title, sub, a=1.0):
+    rrect(ctx, -pw / 2 + 28, ny, pw - 56, 150, 30)
+    ctx.set_source_rgba(0.92, 0.92, 0.96, 0.92 * a)
+    ctx.fill()
+    ctx.arc(-pw / 2 + 90, ny + 75, 32, 0, 2 * PI)
+    ctx.set_source_rgba(*RED, a)
+    ctx.fill()
+    ctx.set_source_rgba(1, 1, 1, a)
+    ctx.set_line_width(7)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.arc(-pw / 2 + 90, ny + 75, 15, PI * 0.75, PI * 1.75)
+    ctx.stroke()
+    text_l(ctx, title, -pw / 2 + 140, ny + 65, 34, (0.1, 0.1, 0.12), a)
+    text_l(ctx, sub, -pw / 2 + 140, ny + 110, 30, (0.75, 0.08, 0.1), a, family="Inter")
+
+
+def scene_ring(ctx, g):
+    """Global 73..83: the poster's number calls; then missed call + voicemail."""
+    t = g - 73.0
+    ringing = 0.4 <= t < 6.0
+    bokeh_bg(ctx, g, BLUE, 0.6)
+    cx, cy = 540, 900
+    z = 1.0 + 0.02 * t
+    buzz = math.sin(g * 120) * 6 if ringing and (t * 1.6) % 1.0 < 0.55 else 0.0
+    pw, ph = 560, 1060
+    ctx.save()
+    ctx.translate(cx + buzz, cy)
+    ctx.scale(z, z)
+    ctx.rotate(-0.04)
+    draw_phone_body(ctx, pw, ph)
+    if t < 6.0:
+        text_c(ctx, "Incoming call", 0, -360, 36, (0.8, 0.84, 1.0), family="Inter")
+        text_c(ctx, "555-0133", 0, -260, 96, (1, 1, 1), family="Inter Display Light", bold=False)
+        text_c(ctx, "11:58 PM", 0, -195, 32, (0.7, 0.72, 0.85), family="Inter")
+        for k in range(3):
+            ph_ = ((t * 0.9) + k / 3) % 1.0
+            ctx.arc(0, -10, 80 + 120 * ph_, 0, 2 * PI)
+            ctx.set_line_width(4)
+            ctx.set_source_rgba(1, 1, 1, 0.3 * (1 - ph_) * (1 if ringing else 0))
+            ctx.stroke()
+        ctx.arc(0, -10, 80, 0, 2 * PI)
+        ctx.set_source_rgb(0.25, 0.27, 0.35)
+        ctx.fill()
+        text_c(ctx, "?", 0, 22, 90, (0.85, 0.88, 1.0), family="Inter Black", bold=False)
+        pul = 1.0 + 0.08 * math.sin(t * 8) * (1 if ringing else 0)
+        for bx, col in ((-140, (0.85, 0.2, 0.2)), (140, (0.2, 0.75, 0.35))):
+            ctx.arc(bx, 330, 62 * pul, 0, 2 * PI)
+            ctx.set_source_rgb(*col)
+            ctx.fill()
+        text_c(ctx, "Decline", -140, 430, 28, (0.85, 0.85, 0.9), family="Inter")
+        text_c(ctx, "Accept", 140, 430, 28, (0.85, 0.85, 0.9), family="Inter")
+    else:
+        text_c(ctx, "Monday, November 30", 0, -300, 38, (0.85, 0.88, 1.0), family="Inter")
+        text_c(ctx, "11:58", 0, -120, 200, (1, 1, 1), family="Inter Display Light", bold=False)
+        k1 = ss(6.1, 6.45, t)
+        notif(ctx, pw, lerp(-ph / 2 - 160, 20, k1), "Missed call", "555-0133")
+        if t >= 7.5:
+            k2 = ss(7.5, 7.85, t)
+            notif(ctx, pw, lerp(-ph / 2 - 160, 190, k2), "New voicemail", "555-0133  ·  0:09")
+    for i in range(14):
+        dx = (hsh(i, 31) - 0.5) * pw * 0.9
+        dy = (hsh(i, 32) - 0.5) * ph * 0.9
+        r = 6 + 12 * hsh(i, 33)
+        ctx.arc(dx, dy, r, 0, 2 * PI)
+        ctx.set_source_rgba(0.7, 0.8, 1.0, 0.12)
+        ctx.fill()
+    draw_phone_hand(ctx, pw)
     ctx.restore()
     darkness(ctx, 0.45, [("pt", cx, cy, 900, 0.9)])
-    rain(ctx, T, 0.6)
-    finish(ctx, T, vig=0.85)
+    rain(ctx, g, 0.6)
+    finish(ctx, g, vig=0.85)
+
+
+def scene_voicemail(ctx, g):
+    """Global 83..93: Eli listens to the voicemail. It's his own voice."""
+    t = g - 83.0
+    bokeh_bg(ctx, g, BLUE, 0.5)
+    z = 1.0 + 0.14 * ss(0, 10, t)
+    cam = (540, 880, z)
+    if g < 90.8:
+        face = dict(bt=0.85, br=0.35, mw=0.3, look=-0.35)
+    else:
+        k = ss(90.8, 91.1, g)
+        face = dict(br=1.3 * k, mo=0.6 * k, bt=0.6, look=-0.35 * (1 - k))
+    ctx.save()
+    apply_cam(ctx, *cam)
+    info = stick(ctx, 540, 1950, s=3.6, facing=0, face=face, acc=("scarf",), T=g, lw=5.5,
+                 arms=[(0.12, 0.12), (1.9, 3.5)])
+    hxp, hyp = info["hands"][1]
+    ctx.save()
+    ctx.translate(hxp - 10, hyp + 20)
+    ctx.rotate(-0.25)
+    rrect(ctx, -45, -95, 90, 190, 16)
+    ctx.set_source_rgb(0.05, 0.05, 0.06)
+    ctx.fill()
+    rrect(ctx, -45, -95, 90, 190, 16)
+    ctx.set_line_width(4)
+    ctx.set_source_rgb(0.4, 0.55, 0.9)
+    ctx.stroke()
+    ctx.restore()
+    ctx.restore()
+    darkness(ctx, 0.88, [("pt", hxp - 60, hyp + 30, 850, 0.92), ("pt", 900, 200, 900, 0.3)], cam)
+    ctx.save()
+    apply_cam(ctx, *cam)
+    glow(ctx, hxp - 30, hyp + 20, 420, BLUE, 0.2)
+    ctx.restore()
+    # voicemail waveform widget
+    if g < 90.6:
+        a = ss(83.0, 83.4, g) * (1 - ss(90.2, 90.6, g))
+        rrect(ctx, 290, 370, 500, 86, 43)
+        ctx.set_source_rgba(0, 0, 0, 0.55 * a)
+        ctx.fill()
+        ctx.arc(340, 413, 22, 0, 2 * PI)
+        ctx.set_source_rgba(*RED, a)
+        ctx.fill()
+        for i in range(30):
+            amp = (0.25 + 0.75 * abs(math.sin(g * 7 + i * 0.9) * math.sin(g * 3.1 + i * 0.37)))
+            hgt = 8 + 30 * amp
+            ctx.rectangle(385 + i * 12, 413 - hgt / 2, 6, hgt)
+        ctx.set_source_rgba(1, 1, 1, 0.85 * a)
+        ctx.fill()
+        text_l(ctx, "0:0%d" % min(9, int(t)), 755 - 20, 422, 24, (1, 1, 1), 0.7 * a, family="Inter")
+    rain(ctx, g, 0.5, 0.6)
+    finish(ctx, g, vig=0.9)
+
+
+def scene_photo(ctx, g):
+    """Global 30..38: push into the poster photo; a figure is standing behind Eli."""
+    t = g - 30.0
+    py = 930 - 0.10 * 890
+    k1 = ss(0, 2.6, t)
+    k2 = ss(5.4, 7.2, t)
+    z = lerp(1.7, 2.9, k1) + 0.7 * k2
+    cx = lerp(540, 540 + 0.62 * 660 * 0.31 * 0.75, k2)
+    flash = lightning(g, [(35.85, 0.9)])
+    fig = 0.07 + 0.75 * ss(35.8, 36.2, g)
+    poster_closeup(ctx, g, (cx, py + 10, z, math.sin(g * 50) * 6 * flash, 0), flicker(g, 7, 8, 0.05), flash,
+                   figure=fig)
+    rain(ctx, g)
+    finish(ctx, g, flash)
+
+
+def countdown(ctx, g):
+    """'MIDNIGHT IN mm:ss' suspense clock (in-story time runs faster than real time)."""
+    keys = [(46.2, 780), (49, 768), (59, 655), (73, 150), (83, 118), (93, 74), (98, 60), (103.4, 52)]
+    if g < keys[0][0] or g >= 103.4 or 73 <= g < 93:
+        return
+    ts, vs = zip(*keys)
+    rem = int(np.interp(g, ts, vs))
+    a = ss(46.2, 46.6, g)
+    urgent = rem <= 120
+    col = RED if urgent or (int(g * 2) % 2 == 0 and g < 47.5) else (1, 1, 1)
+    pul = 1.0 + (0.06 * math.exp(-((g * 1.0) % 1.0) * 6) if urgent else 0.0)
+    ctx.save()
+    ctx.translate(W / 2, 392)
+    ctx.scale(pul, pul)
+    rrect(ctx, -200, -36, 400, 62, 31)
+    ctx.set_source_rgba(0, 0, 0, 0.55 * a)
+    ctx.fill()
+    ctx.arc(-162, -5, 14, 0, 2 * PI)
+    ctx.set_line_width(4)
+    ctx.set_source_rgba(*col, a)
+    ctx.stroke()
+    ctx.move_to(-162, -5)
+    ctx.line_to(-162, -15)
+    ctx.move_to(-162, -5)
+    ctx.line_to(-154, -5)
+    ctx.stroke()
+    text_l(ctx, "MIDNIGHT IN", -134, 4, 24, (0.85, 0.85, 0.9), 0.9 * a, family="Inter")
+    font(ctx, 38, "DejaVu Sans Mono")
+    digits = "%02d:%02d" % (rem // 60, rem % 60)
+    dw = ctx.text_extents(digits).x_advance
+    text_l(ctx, digits, 178 - dw, 10, 38, col, a, family="DejaVu Sans Mono")
+    ctx.restore()
+
 
 
 def scene_eli_phone(ctx, T):
@@ -1389,7 +1588,7 @@ def scene_choice(ctx, T):
         return off
 
     offa = panel(530, "A", "FOLLOW THE", "FIGURE", "into the alley", RED, 0.0, -1, 0)
-    offb = panel(950, "B", "CALL THE", "NUMBER", "555-0133", TEAL, 0.25, 1, 1)
+    offb = panel(950, "B", "CALL BACK", "THE VOICE", "...it sounds like you", TEAL, 0.25, 1, 1)
     # icons
     if offa is not None:
         ctx.save()
@@ -1438,27 +1637,40 @@ def draw(ctx, Tg):
         caption(ctx, text, t0, t1, Tg, **o)
 
 
+# global timeline: (start, end, scene, story-time offset)  story T = global + offset
+TIMELINE = [
+    (0.0, 5.0, "hook", 0.0),
+    (5.0, 25.0, "street", -4.0),       # walk + intro + discovery (story 1..21)
+    (25.0, 30.0, "poster", -4.0),      # poster insert (story 21..26)
+    (30.0, 38.0, "photo", 0.0),        # the photo clue
+    (38.0, 43.0, "street", -12.0),     # Eli spins around (story 26..31)
+    (43.0, 49.0, "eliclose", -17.0),   # 13 minutes (story 26..32)
+    (49.0, 73.0, "street", -18.0),     # stranger, streetlight dies, the watcher (story 31..55)
+    (73.0, 83.0, "ring", 0.0),         # the poster's number calls
+    (83.0, 93.0, "voicemail", 0.0),    # his own voice
+    (93.0, 98.0, "street", -38.0),     # the watcher steps out (story 55..60)
+    (98.0, 103.6, "eliphone", -39.2),  # one minute (story 58.8..64.4)
+    (103.6, 999, "choice", -39.2),
+]
+
+
 def draw_scene(ctx, Tg):
-    if Tg < HOOK:
-        scene_hook(ctx, Tg)
-        return
-    T = Tg - 1.0
-    if T < 21:
-        scene_street(ctx, T)
-    elif T < 26:
-        scene_poster_insert(ctx, T)
-    elif T < 31:
-        scene_eli_close(ctx, T)
-    elif T < 55:
-        scene_street(ctx, T)
-    elif T < 58.8:
-        scene_phone(ctx, T)
-    elif T < 64.4:
-        scene_eli_phone(ctx, T)
-    else:
-        scene_choice(ctx, T)
-    if T < 64.4:
-        series_label(ctx, 0.85 * ss(4.0, 4.6, T) * (0 if 64.2 <= T else 1))
+    for t0, t1, name, off in TIMELINE:
+        if t0 <= Tg < t1:
+            T = Tg + off
+            {"hook": lambda: scene_hook(ctx, Tg),
+             "street": lambda: scene_street(ctx, T),
+             "poster": lambda: scene_poster_insert(ctx, T),
+             "photo": lambda: scene_photo(ctx, Tg),
+             "eliclose": lambda: scene_eli_close(ctx, T),
+             "ring": lambda: scene_ring(ctx, Tg),
+             "voicemail": lambda: scene_voicemail(ctx, Tg),
+             "eliphone": lambda: scene_eli_phone(ctx, T),
+             "choice": lambda: scene_choice(ctx, T)}[name]()
+            break
+    if HOOK + 0.6 <= Tg < 103.4:
+        series_label(ctx, 0.85 * ss(HOOK + 0.6, HOOK + 1.2, Tg))
+    countdown(ctx, Tg)
 
 
 def render_frame(i):

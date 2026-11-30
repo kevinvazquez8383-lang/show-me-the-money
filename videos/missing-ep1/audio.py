@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Synthesized sound design for MISSING - Part 1 -> audio.wav (44.1 kHz stereo).
 
-Times below are GLOBAL video seconds. Story events (render.py "T") happen at global = T + 1.
+All times below are GLOBAL video seconds (see TIMELINE in render.py).
 """
 import math
 import wave
@@ -9,14 +9,10 @@ import wave
 import numpy as np
 
 SR = 44100
-DUR = 77.0
+DUR = 118.0
 N = int(SR * DUR)
 rng = np.random.default_rng(5)
 t_all = np.arange(N) / SR
-
-
-def G(story_t):
-    return story_t + 1.0
 
 
 def band(x, lo, hi):
@@ -54,8 +50,8 @@ def tt(d):
 out = np.zeros((2, N))
 
 # --- rain bed (stereo, decorrelated)
-rain_g = env_curve([(0, 0.0), (0.3, 1.0), (G(55), 1.0), (G(55.2), 0.6), (G(64.2), 0.6),
-                    (G(64.22), 0.0), (G(64.6), 0.0), (G(65.8), 0.35), (DUR, 0.35)])
+rain_g = env_curve([(0, 0.0), (0.3, 1.0), (73, 1.0), (73.3, 0.6), (93, 0.6), (93.3, 1.0), (103.4, 1.0),
+                    (103.42, 0.0), (103.8, 0.0), (105, 0.35), (DUR, 0.35)])
 for ch in range(2):
     n = band(rng.standard_normal(N), 500, 7000)
     n /= np.abs(n).max()
@@ -63,11 +59,12 @@ for ch in range(2):
     drops /= np.abs(drops).max() + 1e-9
     out[ch] += (n * 0.10 + drops * 0.05) * rain_g
 
-# --- low drone
+# --- low drone (slowly tightens as midnight gets closer)
 drone = (np.sin(2 * math.pi * 55 * t_all) + 0.6 * np.sin(2 * math.pi * 55.4 * t_all)
          + 0.4 * np.sin(2 * math.pi * 82.4 * t_all)) * (0.6 + 0.4 * np.sin(2 * math.pi * 0.11 * t_all))
-drone_g = env_curve([(0, 0.05), (G(16.5), 0.05), (G(17), 0.09), (G(41), 0.09), (G(42.5), 0.15),
-                     (G(55), 0.16), (G(64.2), 0.2), (G(64.22), 0.0), (G(64.8), 0.0), (G(65.3), 0.05), (DUR, 0.05)])
+drone_g = env_curve([(0, 0.05), (20.5, 0.05), (21, 0.09), (35.5, 0.09), (36, 0.13), (43, 0.1), (59, 0.12),
+                     (60.5, 0.15), (73, 0.16), (90.8, 0.17), (91, 0.21), (103.4, 0.24), (103.42, 0.0),
+                     (104.0, 0.0), (104.5, 0.05), (DUR, 0.05)])
 out += drone * drone_g * 0.5
 
 
@@ -82,8 +79,9 @@ def thunder(d=4.0, crack=1.0):
 
 
 add(out, thunder(), 2.6, 0.8)
-add(out, thunder(2.0, 0.2), G(9.0), 0.2, -0.4)
-add(out, thunder(2.6), G(45.0), 1.0)
+add(out, thunder(2.0, 0.2), 13.0, 0.2, -0.4)
+add(out, thunder(2.4, 0.7), 35.85, 0.7)       # photo reveal
+add(out, thunder(2.6), 63.0, 1.0)             # watcher reveal
 
 
 # --- light buzz (flicker)
@@ -97,26 +95,28 @@ def buzz(d, seed):
 
 
 add(out, buzz(0.4, 1), 1.12, 0.12)
-add(out, buzz(0.6, 2), G(35.95), 0.14, 0.3)
-add(out, buzz(1.6, 3), G(41.0), 0.16, 0.2)
+add(out, buzz(0.6, 2), 53.95, 0.14, 0.3)     # stranger blackout
+add(out, buzz(1.6, 3), 59.0, 0.16, 0.2)      # streetlight dies
 
 
 # --- footsteps (wet)
-def step():
-    x = tt(0.12)
-    s = band(rng.standard_normal(len(x)), 200, 2500) * np.exp(-x * 45)
+def step(heavy=False):
+    x = tt(0.16 if heavy else 0.12)
+    s = band(rng.standard_normal(len(x)), 120 if heavy else 200, 1500 if heavy else 2500)
+    s *= np.exp(-x * (30 if heavy else 45))
     return s / np.abs(s).max()
 
 
-ph_rate = 0.62 * 2  # steps per second
-tcur = 4.0
-while tcur < 15.4:
-    add(out, step(), G(tcur), 0.22, (tcur - 10) / 12)
-    tcur += 1 / ph_rate
-for st in (15.95, 16.25):
-    add(out, step(), G(st), 0.2, 0.3)
-for st in (45.35, 45.7):
-    add(out, step(), G(st), 0.25, 0.3)
+tcur = 5.0                                    # Eli walking (story 1..15.4)
+while tcur < 19.4:
+    add(out, step(), tcur, 0.2, (tcur - 12) / 16)
+    tcur += 1 / 1.24
+for st in (19.95, 20.25, 39.0, 39.25, 63.35, 63.7):
+    add(out, step(), st, 0.22, 0.3)
+tcur = 93.2                                   # the watcher walks toward him
+while tcur < 98.0:
+    add(out, step(True), tcur, 0.35, -0.2)
+    tcur += 0.62
 
 
 # --- stings
@@ -141,26 +141,45 @@ def riser(d=1.0):
     return n * (x / d) ** 3
 
 
-add(out, boom(3.0, 45), 0.05, 0.55)                    # hook hit
-add(out, boom(2.5, 50), 4.22, 0.6)                     # title stamp
-add(out, dissonance(3.0, (523, 554, 830)), G(16.6), 0.10)   # "Wait..."
-add(out, boom(2.0, 60), G(21.0), 0.35)
-add(out, dissonance(4.0), G(21.0), 0.09)               # poster insert
-add(out, riser(0.9), G(35.1), 0.12)
-add(out, boom(2.5, 40), G(36.45), 0.6)                 # stranger vanishes
-add(out, dissonance(3.5, (330, 349, 494)), G(36.5), 0.10)
-add(out, dissonance(4.0, (1318, 1396, 1975), 11), G(50.5), 0.06)  # smile
-add(out, boom(3.0, 38), G(64.2), 0.75)                 # hard cut
+add(out, boom(3.0, 45), 0.05, 0.55)                       # hook hit
+add(out, boom(2.5, 50), 4.22, 0.6)                        # title stamp
+add(out, dissonance(3.0, (523, 554, 830)), 20.6, 0.10)    # "Wait..."
+add(out, boom(2.0, 60), 25.0, 0.35)
+add(out, dissonance(4.0), 25.0, 0.09)                     # poster insert
+add(out, riser(1.2), 34.6, 0.10)
+add(out, boom(2.8, 42), 35.85, 0.55)                      # figure in the photo
+add(out, dissonance(3.5, (1175, 1245, 1661), 9), 35.9, 0.07)
+add(out, riser(0.5)[::-1].copy(), 38.9, 0.14)             # Eli spins around
+add(out, riser(0.9), 53.1, 0.12)
+add(out, boom(2.5, 40), 54.45, 0.6)                       # stranger vanishes
+add(out, dissonance(3.5, (330, 349, 494)), 54.5, 0.10)
+add(out, dissonance(4.0, (1318, 1396, 1975), 11), 68.5, 0.06)  # smile
+add(out, boom(2.5, 44), 90.85, 0.55)                      # "It was my voice."
+add(out, dissonance(4.0, (311, 330, 466)), 90.9, 0.09)
+add(out, boom(3.0, 38), 103.4, 0.75)                      # hard cut
 
 
-# --- phone vibration
+# --- phone: ringtone + vibration while the poster's number calls
+def ring_burst(d=1.6):
+    x = tt(d)
+    tone = np.where((x * 8).astype(int) % 2 == 0, np.sin(2 * math.pi * 880 * x), np.sin(2 * math.pi * 1175 * x))
+    return tone * np.minimum(1, (d - x) * 20) * np.minimum(1, x * 50) * 0.5
+
+
 def vibrate(d=0.7):
     x = tt(d)
     s = np.sign(np.sin(2 * math.pi * 170 * x)) * (np.sin(2 * math.pi * 6 * x) > -0.2)
     return band(s, 100, 1200) * 0.6
 
 
-add(out, vibrate(), G(57.0), 0.25)
+rt = 73.4
+while rt < 78.8:
+    add(out, ring_burst(), rt, 0.10)
+    add(out, vibrate(0.9), rt, 0.18)
+    rt += 2.4
+add(out, vibrate(0.4), 79.1, 0.15)      # missed call
+add(out, vibrate(0.4), 80.5, 0.15)      # voicemail
+add(out, band(rng.standard_normal(int(0.25 * SR)), 300, 3000) * 0.05, 83.15, 1.0)   # line click
 
 
 # --- heartbeat
@@ -169,21 +188,21 @@ def thump():
     return np.sin(2 * math.pi * 52 * x) * np.exp(-x * 22) + 0.4 * np.sin(2 * math.pi * 90 * x) * np.exp(-x * 40)
 
 
-tb = 55.0
-while tb < 64.1:
-    k = (tb - 55) / 9.1
+tb = 93.5
+while tb < 103.3:
+    k = (tb - 93.5) / 9.8
     bpm = 75 + 70 * k
-    add(out, thump(), G(tb), 0.55 + 0.25 * k)
-    add(out, thump(), G(tb + 0.16), 0.4 + 0.2 * k)
+    add(out, thump(), tb, 0.55 + 0.25 * k)
+    add(out, thump(), tb + 0.16, 0.4 + 0.2 * k)
     tb += 60 / bpm
 
 # --- choice screen: whoosh + soft pulses + pad
-add(out, riser(0.6)[::-1].copy(), G(64.4), 0.15)
-x = tt(DUR - G(64.6))
+add(out, riser(0.6)[::-1].copy(), 103.6, 0.15)
+x = tt(DUR - 103.8)
 pad = (np.sin(2 * math.pi * 110 * x) + np.sin(2 * math.pi * 164.8 * x) * 0.6 + np.sin(2 * math.pi * 130.8 * x) * 0.5)
 pad *= np.minimum(1, x / 1.5) * np.minimum(1, (len(x) / SR - x) / 1.0)
-add(out, pad, G(64.6), 0.05)
-pt = G(64.9)
+add(out, pad, 103.8, 0.05)
+pt = 104.1
 while pt < DUR - 1.0:
     add(out, thump() * 0.6, pt, 0.35)
     pt += 1 / 1.2
