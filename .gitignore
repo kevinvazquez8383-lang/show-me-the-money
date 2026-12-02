@@ -2,7 +2,8 @@ node_modules/
 .DS_Store
 .env
 *.log
-.claude/
+.claude/*
+!.claude/skills/
 .playwright-mcp/
 .gstack/
 
